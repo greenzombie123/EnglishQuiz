@@ -1,0 +1,1 @@
+{"version":3,"file":"authenticate.js","sourceRoot":"","sources":["../../middleware/authenticate.ts"],"names":[],"mappings":"AAEA,MAAM,CAAC,MAAM,eAAe,GAAG,CAAC,GAAW,EAAE,GAAY,EAAE,IAAiB,EAAC,EAAE;IAC3E,IAAG,CAAC,GAAG,CAAC,IAAI;QAAE,OAAO,GAAG,CAAC,UAAU,CAAC,GAAG,CAAC,CAAA;IACxC,IAAI,EAAE,CAAA;AACV,CAAC,CAAA"}

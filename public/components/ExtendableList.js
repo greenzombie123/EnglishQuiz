@@ -1,5 +1,5 @@
-import "./DeleteLessonButton.js";
-import "./DeleteLessonDialog.js";
+import "./dashboard/DeleteLessonButton.js";
+import "./dashboard/DeleteLessonDialog.js";
 export class ExtendableList extends HTMLElement {
     constructor() {
         super();

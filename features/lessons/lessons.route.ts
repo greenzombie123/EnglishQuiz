@@ -1,10 +1,11 @@
 import { Router } from "express";
-import { deleteLesson, getCreateLessonPage, getDashBoard, getGroupNames, getLesson, getLessonPage, postLesson } from "./lessons.controller.ts"
+import { deleteLesson, getCreateLessonPage, getDashBoard, getGroupNames, getLesson, getLessonInfo, getLessonPage, postLesson } from "./lessons.controller.ts"
 import multer from "multer"; // Handles multipart/form-data
 
 const upload = multer() // Do this to parse the formdata
 
 const lessonsRouter = Router();
+
 
 // Lesson Deletion in Dashboard
 lessonsRouter.delete('/:lessonId', deleteLesson)
@@ -16,6 +17,9 @@ lessonsRouter.get('/createlesson', getCreateLessonPage)
 
 // lessonsRouter.post('/createlesson', upload.none(), postLesson)
 lessonsRouter.post('/createlesson', postLesson)
+
+// Lesson Data for Dashboard Rendering
+lessonsRouter.get('/getlessons', getLessonInfo)
 
 // Get groupnames by teacher username
 lessonsRouter.get('/groupnames', getGroupNames)
@@ -36,6 +40,7 @@ lessonsRouter.get('/get/:lessonId', getLesson)
 lessonsRouter.get('/:lessonId', getLessonPage)
 
 // Dashboard
+
 lessonsRouter.get('/', getDashBoard)
 
 export default lessonsRouter

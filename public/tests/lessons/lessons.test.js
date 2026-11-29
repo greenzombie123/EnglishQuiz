@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { pool } from "../../config/database.config.js";
+import { createIntroSlideQueryString, createQuestionSlideQueryString, IntroSlide, Lesson, LessonSlideData, QuestionSlide } from "../../features/lessons/lessons.model.js";
+describe("LessonSlideData", () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
+    test("postLessonSlideData adds a record to the Lessons_Introslides table", async () => {
+        //const mockLessonDataSlides: LessonSlideData[] = [{ lessonId: 3, slideId: 5 }]
+        const spy = vi.spyOn(pool, "query");
+        spy.mockImplementation(vi.fn());
+        await LessonSlideData.post(2, [2, 3, 10], "intro");
+        expect(spy).toBeCalledWith(`INSERT INTO lessons_introslides (lessonid, introslideid) VALUES (2, 2), (2, 3), (2, 10)`);
+    });
+    test("postLessonSlideData adds a record to the Lessons_Questionslides table", async () => {
+        const spy = vi.spyOn(pool, "query");
+        spy.mockImplementation(vi.fn());
+        await LessonSlideData.post(2, [2, 3, 10], "question");
+        expect(spy).toBeCalledWith(`INSERT INTO lessons_questionslides (lessonid, questionslideid) VALUES (2, 2), (2, 3), (2, 10)`);
+    });
+});
+describe("QuestionSlides", () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
+    test("QuestionSlide.postQuestionSlides inserts question slides into database and return an array of id numbers", async () => {
+        const mockIds = [2, 4];
+        const spy = vi.spyOn(pool, "query");
+        spy.mockResolvedValue({ rows: [{ id: mockIds[0] }, { id: mockIds[1] }] });
+        const mockQuestionSlides = [
+            { question: "Why?", correctanswer: "I dont know!", wronganswer1: "a", wronganswer2: "b", wronganswer3: "c", soundurl: "abc", type: "question", slideorder: 2 },
+            { question: "Where", correctanswer: "I dont know!", wronganswer1: "a", wronganswer2: "b", wronganswer3: "c", soundurl: "abc", type: "question", slideorder: 2 }
+        ];
+        const queryString = createQuestionSlideQueryString(mockQuestionSlides);
+        const ids = await QuestionSlide.post(mockQuestionSlides);
+        expect(spy).toBeCalledWith(queryString);
+        expect(ids).toStrictEqual(mockIds);
+    });
+    test("delete removes a row from questionslides table", async () => {
+        const spy = vi.spyOn(pool, "query").mockImplementation(vi.fn());
+        await QuestionSlide.delete(2, pool);
+        expect(spy).toHaveBeenCalled();
+        expect(spy).toBeCalledWith(`DELETE FROM questionslides WHERE id in (SELECT questionslideid FROM lessons_questionslides WHERE lessonid = 2)`);
+    });
+});
+describe("IntroSlides", () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
+    test("IntroSlide.postIntroSlides inserts question slides into database and return an array of id numbers", async () => {
+        const mockIds = [2, 4];
+        const spy = vi.spyOn(pool, "query");
+        spy.mockResolvedValue({ rows: [{ id: mockIds[0] }, { id: mockIds[1] }] });
+        const mockIntroSlides = [
+            { targetword: "bob", definition: "123", soundurl: "abc", type: "intro", slideorder: 2 },
+            { targetword: "wow", definition: "123", soundurl: "abc", type: "intro", slideorder: 2 }
+        ];
+        const queryString = createIntroSlideQueryString(mockIntroSlides);
+        const ids = await IntroSlide.post(mockIntroSlides);
+        expect(spy).toBeCalledWith(queryString);
+        expect(ids).toStrictEqual(mockIds);
+    });
+    test("delete removes a row from introslides table", async () => {
+        const spy = vi.spyOn(pool, "query").mockImplementation(vi.fn());
+        await IntroSlide.delete(2, pool);
+        expect(spy).toHaveBeenCalled();
+        expect(spy).toBeCalledWith(`DELETE FROM introslides WHERE id in (SELECT introslideid FROM lessons_introslides WHERE lessonid = 2)`);
+    });
+});
+describe("Lessons", () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
+    test("IntroSlide.getIntroSlides gets an array of slides from database", async () => {
+        const introSlide1 = { definition: "f", targetword: "g", slideorder: 1, type: "intro", soundurl: "abc" };
+        const introSlide2 = { definition: "a", targetword: "b", slideorder: 1, type: "intro", soundurl: "abc" };
+        const spy = vi.spyOn(pool, "query").mockReturnValueOnce({ rows: [introSlide1, introSlide2] });
+        const slides = await IntroSlide.get(1);
+        expect(slides).toStrictEqual([introSlide1, introSlide2]);
+    });
+    test("IntroSlide.getIntroSlides returns an empty array", async () => {
+        const spy = vi.spyOn(pool, "query").mockReturnValueOnce({ rows: [] });
+        const slides = await IntroSlide.get(1);
+        expect(slides).toStrictEqual([]);
+    });
+    test("QuestionSlide.getQuestionSlides gets an array of slides from database", async () => {
+        const questionSlide1 = { question: "a", correctanswer: "a", wronganswer1: "b", wronganswer2: "c", wronganswer3: "d", slideorder: 3, type: "question", soundurl: "999" };
+        const questionSlide2 = { ...questionSlide1 };
+        const spy = vi.spyOn(pool, "query").mockReturnValueOnce({ rows: [questionSlide1, questionSlide2] });
+        const slides = await QuestionSlide.get(1);
+        expect(slides).toStrictEqual([questionSlide1, questionSlide2]);
+    });
+    test("Lesson.doesLessonExist", async () => {
+        const spy = vi.spyOn(pool, "query").mockResolvedValueOnce({ rows: [{ username: "fefe" }] });
+        const teacherIsThere = await Lesson.doesLessonExist("fefe");
+        expect(spy).toHaveBeenCalledWith("SELECT name, groupname FROM lessons WHERE id=$1", ["fefe"]);
+        expect(teacherIsThere).toBe(true);
+    });
+    test("Lesson.getLessonsByTeacher", async () => {
+        const spy = vi.spyOn(pool, "query").mockResolvedValueOnce({ rows: [{ name: "fefe", groupname: "pop" }] });
+        const lessons = await Lesson.getLessonsDataByTeacher("fefe");
+        expect(spy).toHaveBeenCalledWith("SELECT name, groupname FROM lessons WHERE teacherid=$1", ["fefe"]);
+        expect(lessons).toEqual([{ name: "fefe", groupname: "pop" }]);
+    });
+    test("Lesson.getLessonById", async () => {
+        const mockQuestionSlide = { question: "fe", correctanswer: "a", wronganswer1: "b", wronganswer2: "c", wronganswer3: "d", slideorder: 1, type: "question", soundurl: "POP" };
+        const mockIntroSlide = { targetword: "apple", definition: "リンゴ", slideorder: 2, type: "intro", soundurl: "POP" };
+        const mockLessonDataResult = { name: "abc", groupname: "gg", id: 2 };
+        const spy = vi.spyOn(pool, "query")
+            .mockResolvedValueOnce({ rows: [mockLessonDataResult] })
+            .mockResolvedValueOnce({ rows: [mockQuestionSlide] })
+            .mockResolvedValueOnce({ rows: [mockIntroSlide] });
+        const mockLesson = { name: "abc", groupname: "gg", slides: [mockQuestionSlide, mockIntroSlide], id: 2 };
+        const lesson = await Lesson.getLessonById(2);
+        expect(mockLesson).toStrictEqual(lesson);
+    });
+    test("Lesson.getAllLessonDataByUserName gets all lesson data for student user", async () => {
+        const mockLessonData = [{ name: "abc", groupname: "bbb", id: 4 }, { name: "PPP", groupname: "bbb", id: 4 }];
+        const spy = vi.spyOn(pool, "query");
+        spy.mockResolvedValueOnce({ rows: mockLessonData });
+        const lessonData = await Lesson.getAllLessonDataByUserName("ppp", "student");
+        expect(spy).toBeCalledWith(`SELECT lessons.name, lessons.id, lessons.groupname FROM lessons
+                    INNER JOIN teachers
+                    ON lessons.teacherid = teachers.id
+                    INNER JOIN teachers_students
+                    ON teachers.username = teachers_students.teacherusername
+                    WHERE teachers_students.studentusername = $1`, ["ppp"]);
+        expect(lessonData).toStrictEqual(mockLessonData);
+    });
+    test("Lesson.getAllLessonDataByUserName gets all lesson data for teacher user", async () => {
+        const mockLessonData = [{ name: "abc", groupname: "bbb", id: 4 }, { name: "PPP", groupname: "bbb", id: 4 }];
+        const spy = vi.spyOn(pool, "query");
+        spy.mockResolvedValueOnce({ rows: mockLessonData });
+        const lessonData = await Lesson.getAllLessonDataByUserName("ddd", "teacher");
+        expect(spy).toBeCalledWith(`SELECT lessons.name, lessons.id, lessons.groupname FROM lessons
+                    INNER JOIN teachers
+                    ON lessons.teacherid = teachers.id
+                    WHERE teachers.username = $1`, ["ddd"]);
+        expect(lessonData).toStrictEqual(mockLessonData);
+    });
+    test("Lesson.post sends lesson data to database and return id", async () => {
+        const mockIds = [{ id: 12 }];
+        const spy = vi.spyOn(pool, "query");
+        spy.mockResolvedValue({ rows: mockIds });
+        const ids = await Lesson.post("abc", "def", "ttt");
+        expect(spy).toBeCalledWith(`INSERT INTO lessons (name, teacherid, groupname) VALUES('abc', 'ttt', 'def') RETURNING id`);
+        expect(ids).toBe(12);
+    });
+});
+//# sourceMappingURL=lessons.test.js.map

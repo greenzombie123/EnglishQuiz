@@ -5,12 +5,11 @@ export const audioRouter = Router()
 
 // Either retrieve recordings by id or by key. 
 
+audioRouter.get("/storage", getPostPresignedUrl)
 audioRouter.get("/:key", getRecordingByKey)
 audioRouter.get("/", getRecordings)
 
 audioRouter.post("/", postRecordings)
-
-audioRouter.get("/storage", getPostPresignedUrl)
 
 audioRouter.delete("/", deleteRecordings)
 

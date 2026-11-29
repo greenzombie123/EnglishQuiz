@@ -11,4 +11,5 @@
      "useDefineForClassFields": false,
   },
   "files": ["./components/ExtendableList.ts", "./components/presenter/LessonPresenter.ts", "./components/lessonCreater/LessonCreator.ts"],
+  "include":["./components/dashboard/*"]
 }

@@ -1,0 +1,1 @@
+{"version":3,"file":"findTeacher.model.js","sourceRoot":"","sources":["../../../features/findTeacher/findTeacher.model.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,IAAI,EAAE,MAAM,iCAAiC,CAAA;AAEtD,MAAM,OAAO,cAAc;aAChB,iBAAY,GAAG,KAAK,EAAE,eAAuB,EAAE,eAAuB,EAAE,EAAE;QAC7E,MAAM,IAAI,CAAC,KAAK,CAAC,iFAAiF,EAC9F,CAAC,eAAe,EAAE,eAAe,CAAC,CAAC,CAAA;IAC3C,CAAC,CAAA"}

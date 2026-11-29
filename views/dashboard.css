@@ -1,8 +1,8 @@
-:root {
+/* :root {
     --lessonLinkPadding: 7px 7px 7px 30px;
     --lessonLinkFont: 1.5rem;
     --width: 80vw
-}
+} */
 
 html * {
     padding: 0;
@@ -23,7 +23,53 @@ body {
         font-size: 2rem;
     }
 
-    .mainContainer {
+    footer {
+        background-color: rgb(188, 188, 188);
+        text-align: center;
+    }
+}
+
+@media screen and (width <=500px) {
+    body {
+
+        header {
+
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        /* .mainContainer {
+
+            ul.nogroup li a.lesson {
+                font-size: .9rem;
+            }
+
+            ul.nogroup li a.icon img{
+                 width: 15px;
+                height: 15px;
+            }
+
+            extendable-list {
+
+                p {
+                    font-size: 1.1rem;
+                }
+
+                ul li a.lesson {
+                    font-size: .9rem;
+                }
+
+                ul li a.icon img {
+                    width: 15px;
+                    height: 15px;
+                }
+            }
+        } */
+
+        footer {}
+    }
+}
+    /* .mainContainer {
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -106,7 +152,6 @@ body {
 
             ul {
                 list-style: none;
-                /* padding-left: 60px; */
 
                 li {
 
@@ -146,51 +191,4 @@ body {
                 }
             }
         }
-    }
-
-    footer {
-        background-color: rgb(188, 188, 188);
-        text-align: center;
-    }
-}
-
-@media screen and (width <=500px) {
-    body {
-
-        header {
-
-            font-size: 1.5rem;
-            text-align: center;
-        }
-
-        .mainContainer {
-
-            ul.nogroup li a.lesson {
-                font-size: .9rem;
-            }
-
-            ul.nogroup li a.icon img{
-                 width: 15px;
-                height: 15px;
-            }
-
-            extendable-list {
-
-                p {
-                    font-size: 1.1rem;
-                }
-
-                ul li a.lesson {
-                    font-size: .9rem;
-                }
-
-                ul li a.icon img {
-                    width: 15px;
-                    height: 15px;
-                }
-            }
-        }
-
-        footer {}
-    }
-}
+    } */

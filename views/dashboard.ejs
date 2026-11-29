@@ -20,22 +20,14 @@
             }
         }
     </script>
-    <script type="module" src="./ExtendableList.js" defer></script>
+    <!-- <script type="module" src="./ExtendableList.js" defer></script> -->
+    <script type="module" src="./dashboard/Dashboard.js" defer></script>
 </head>
 
 <body>
     <header>Konnyaku English</header>
-    <div class="mainContainer">
-        <h1>Hello, <%= username %>!</h1>
-        <% if (userType==="teacher" ) { %>
-            <a href="/lessons/createlesson" class="createLessonButton">Create A Lesson</a>
-            <% } %>
-                <%- include("nogrouplist", {nogroup:lessonStore.nogroup}) %>
-                    <extendable-list>
-                        <%- include("grouplist",lessonStore) %>
-                    </extendable-list>
-
-    </div>
+    <dash-board></dash-board>
+    
     <footer>Made By Green Zombie</footer>
     <deletelesson-dialog></deletelesson-dialog>
 </body>
@@ -49,5 +41,10 @@
         <slot></slot>
     </div>
 </template>
-<deletelesson-dialog></deletelesson-dialog>
+<!-- <deletelesson-dialog></deletelesson-dialog> -->
+
+
 </html>
+
+
+           

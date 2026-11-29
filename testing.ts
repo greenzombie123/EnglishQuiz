@@ -71,3 +71,18 @@ async function mainModule() {
 }
 
 await mainModule()
+
+
+//  <%- include("nogrouplist", {nogroup:lessonStore.nogroup}) %>
+
+// <div class="mainContainer">
+//         <h1>Hello, <%= username %>!</h1>
+//         <% if (userType==="teacher" ) { %>
+//             <a href="/lessons/createlesson" class="createLessonButton">Create A Lesson</a>
+//             <% } %>
+//             <nogroup-list lessondata='<%= JSON.stringify(lessonStore.nogroup) %>'></nogroup-list>
+//             <extendable-list>
+//                 <%- include("grouplist",lessonStore) %>
+//             </extendable-list>
+
+//     </div>

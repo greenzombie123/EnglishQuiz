@@ -1,5 +1,5 @@
-export { IntroSlide, QuestionSlide, Lesson, LessonSlide } from "../features/lessons/lessons.model.ts"
-export { DatabaseAction } from "../features/lessons/lessons.types.ts"
+export { IntroSlide, QuestionSlide, Lesson, LessonSlide, LessonData } from "../features/lessons/lessons.model.ts"
+export { DatabaseAction, LessonStore } from "../features/lessons/lessons.types.ts"
 export { Recording } from "../features/audio/audio.model.ts"
 
 export type SoundFile = File | undefined

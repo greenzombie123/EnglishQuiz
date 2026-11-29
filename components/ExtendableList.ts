@@ -1,5 +1,5 @@
-import "./DeleteLessonButton.ts";
-import "./DeleteLessonDialog.ts";
+import "./dashboard/DeleteLessonButton.ts";
+import "./dashboard/DeleteLessonDialog.ts";
 
 export class ExtendableList extends HTMLElement {
   root;

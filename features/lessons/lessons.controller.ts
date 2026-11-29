@@ -43,14 +43,33 @@ export const getDashBoard = async (
   res: Response,
   next: NextFunction,
 ) => {
+  // if (!req.user) return res.redirect("/");
+  // const { username, userType } = req.user;
+  // const lessonData = await Lesson.getAllLessonDataByUserName(username, userType) //getLessons(userType, username);
+  // const lessonStore = createLessonStore(lessonData);
+
+  // res.locals = { username, userType, lessonStore };
+
+  res.render("dashboard");
+};
+
+export const getLessonInfo = async (
+  req: Request,
+  res: Response,
+  next: NextFunction) => {
+
   if (!req.user) return res.redirect("/");
+
+  console.log("Getting lesson info")
+
   const { username, userType } = req.user;
   const lessonData = await Lesson.getAllLessonDataByUserName(username, userType) //getLessons(userType, username);
   const lessonStore = createLessonStore(lessonData);
 
-  res.locals = { username, userType, lessonStore };
-  res.render("dashboard");
-};
+  console.log({userType, username, lessonStore})
+
+  res.send({userType, username, lessonStore})
+}
 
 //TODO Change to where the user is sent to dashboard right after the request is successful.
 export const deleteLesson = async (
@@ -79,7 +98,7 @@ export const postLesson = async (
 ) => {
   if (!req.user || req.user.userType === "student") return res.redirect("/");
 
-  const { question, intro, name, groupname, id: lessonId, deleteSlideIds} = req.body;
+  const { question, intro, name, groupname, id: lessonId, deleteSlideIds } = req.body;
 
   const postLessonResult = await postLessonService({ name, groupname, lessonId, questionSlides: question, introSlides: intro, teacherName: req.user.username, deleteSlideIds })
 
