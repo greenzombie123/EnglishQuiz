@@ -2,7 +2,6 @@ import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js"
 import { LessonData, LessonStore } from "../types.ts";
 import "./LessonBar.ts";
-import { group } from "node:console";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 @customElement("lesson-list")
@@ -11,9 +10,9 @@ export class LessonList extends LitElement {
         css`
 
         :host{
-            --width:80vw;
+            width:80%;
 
-              ul {
+            ul {
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
@@ -37,6 +36,13 @@ export class LessonList extends LitElement {
                 }
             }
         }
+
+         @media screen and (max-width:500px){
+            :host{
+                color:blue;
+            }
+        }
+       
     `
     ];
 

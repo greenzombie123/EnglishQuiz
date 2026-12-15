@@ -1,6 +1,7 @@
 import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js"
 import { LessonData } from "../types.ts";
+import "./DeleteLessonButton.ts"
 
 @customElement("lesson-bar")
 export class LessonBar extends LitElement {

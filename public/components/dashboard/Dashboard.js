@@ -6,17 +6,23 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 import { Task } from "@lit/task";
 import { LitElement, html, css, nothing } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement, state } from "lit/decorators.js";
 import "./LessonList.js";
+import "./DeleteLessonDialog.js";
+import "./SideBar.js";
 let Dashboard = class Dashboard extends LitElement {
     constructor() {
         super(...arguments);
+        this.currentClass = null;
         this._task = new Task(this, {
-            task: async () => {
-                const response = await this.getLessonInfo();
-                return response;
+            task: async ([currentClass]) => {
+                if (currentClass)
+                    await this.changeClass(currentClass);
+                const lessonInfo = await this.getLessonInfo();
+                const classInfo = await this.getClassInfo();
+                return { lessonInfo, classInfo };
             },
-            args: () => []
+            args: () => [this.currentClass]
         });
     }
     static { this.styles = [
@@ -24,7 +30,15 @@ let Dashboard = class Dashboard extends LitElement {
 
         :host{
              flex: 1;
+             display:flex;
+             flex-direction:row;
+             
+             side-bar{
+                width:200px;
+             }
+
             .mainContainer {
+                flex:1;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -52,30 +66,61 @@ let Dashboard = class Dashboard extends LitElement {
     ]; }
     render() {
         return html `
-            <div class="mainContainer">
                 ${this._task.render({
             pending: () => html `<p>Wait, fool!</p>`,
-            complete: (lessonInfo) => this.dashBoardTemplate(lessonInfo)
+            complete: (info) => html `
+                        <side-bar .classData=${info.classInfo} @stateChanged=${this.stateChangedHandler}></side-bar>
+                        <div class="mainContainer">
+                            ${this.dashBoardTemplate(info.lessonInfo)}
+                        </div>
+                    `
         })}
-            </div>
-        `;
+                `;
     }
     async getLessonInfo() {
-        const response = await fetch("/lessons/getlessons");
+        const response = await fetch(`/lessons/getlessons`);
         if (!response.ok)
             throw new Error("Something is wrong, bro! Come on!");
         const re = await response.json();
         return re;
     }
+    async getClassInfo() {
+        const response = await fetch("/class/get");
+        if (!response.ok)
+            throw new Error("Something is wrong, bro! Come on!");
+        const classInfo = await response.json();
+        return classInfo;
+    }
+    async changeClass(classId) {
+        const response = await fetch(`/class/change/${classId}`, { method: "POST" });
+        if (!response.ok)
+            throw new Error("Something is wrong, bro! Come on!");
+    }
     dashBoardTemplate(lessonInfo) {
-        console.log(lessonInfo);
         return html `
             <h1>Hello, ${lessonInfo.username}</h1>
             ${lessonInfo.userType === "teacher" ? html `<a href="/lessons/createlesson" class="createLessonButton"> Create A Lesson </a>` : html `${nothing}`}
             <lesson-list .lessonStore=${lessonInfo.lessonStore}></lesson-list>
+            <deletelesson-dialog></deletelesson-dialog>
         `;
     }
+    stateChangedHandler(event) {
+        const { action, value } = event.detail;
+        switch (action) {
+            case "classChanged":
+                this.classChangedHandler(value);
+                break;
+            default:
+                break;
+        }
+    }
+    classChangedHandler(value) {
+        this.currentClass = value;
+    }
 };
+__decorate([
+    state()
+], Dashboard.prototype, "currentClass", void 0);
 Dashboard = __decorate([
     customElement("dash-board")
 ], Dashboard);

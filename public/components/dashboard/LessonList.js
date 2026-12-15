@@ -13,9 +13,9 @@ let LessonList = class LessonList extends LitElement {
         css `
 
         :host{
-            --width:80vw;
+            width:80%;
 
-              ul {
+            ul {
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
@@ -39,6 +39,13 @@ let LessonList = class LessonList extends LitElement {
                 }
             }
         }
+
+         @media screen and (max-width:500px){
+            :host{
+                color:blue;
+            }
+        }
+       
     `
     ]; }
     listTemplate(lessonData, style) {

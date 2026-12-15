@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { Classes } from "./class.model.ts";
 import { User } from "../users/Users.model.ts";
-import { redirectToDashBoard } from "../auth/auth.controller.ts";
 
 export const getCreateClassPage = async (
     req: Request,
@@ -37,4 +36,33 @@ export const createClass = async (
     await User.changeCurrentClass(classId, user.id)
 
     res.redirect("/signup/completed")
+}
+
+export const getClasses = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if (!req.user) throw new Error("Something wrong brah! Cant make a class now!")
+
+    const { username } = req.user
+
+    const classData = await Classes.get(username)
+
+    res.send(classData)
+}
+
+export const changeClass = async (
+    req: Request<{id:number}>,
+    res: Response,
+    next: NextFunction
+) => {
+    if (!req.user) throw new Error("Something wrong brah! Cant change yo classes, braeh!")
+
+    const { username } = req.user
+    const {id} = req.params
+
+    await Classes.changeClass(username, id)
+
+    res.end()
 }

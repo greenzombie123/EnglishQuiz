@@ -3,3 +3,9 @@ export type ClassEntity = {
     teacherid: string
     name: string
 }
+
+export type ClassInfo = {
+    id:number,
+    name:string,
+    isCurrentClass:boolean
+}

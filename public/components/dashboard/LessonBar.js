@@ -6,6 +6,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import "./DeleteLessonButton.js";
 let LessonBar = class LessonBar extends LitElement {
     constructor() {
         super(...arguments);

@@ -2,7 +2,10 @@ import { Task } from "@lit/task";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js"
 import { LessonInfo } from "./types.ts";
-import "./LessonList.ts"
+import "./LessonList.ts";
+import "./DeleteLessonDialog.ts"
+import "./SideBar.ts"
+import { ClassInfo } from "../types.ts";
 
 @customElement("dash-board")
 export class Dashboard extends LitElement {
@@ -11,7 +14,15 @@ export class Dashboard extends LitElement {
 
         :host{
              flex: 1;
+             display:flex;
+             flex-direction:row;
+             
+             side-bar{
+                width:200px;
+             }
+
             .mainContainer {
+                flex:1;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -37,41 +48,81 @@ export class Dashboard extends LitElement {
         }  
         `
     ];
+    
+    @state()
+    private currentClass: number | null = null;
 
     private _task = new Task(this, {
-        task: async () => {
-            const response = await this.getLessonInfo()
-            return response
+        task: async ([currentClass]) => {
+
+            if(currentClass) await this.changeClass(currentClass)
+
+            const lessonInfo = await this.getLessonInfo()
+
+            const classInfo = await this.getClassInfo()
+
+            return { lessonInfo, classInfo }
         },
-        args: () => []
+        args: () => [this.currentClass]
     })
 
 
     render() {
         return html`
-            <div class="mainContainer">
                 ${this._task.render({
-                    pending: () => html`<p>Wait, fool!</p>`,
-                    complete: (lessonInfo) => this.dashBoardTemplate(lessonInfo)
-                })}
-            </div>
-        `
+            pending: () => html`<p>Wait, fool!</p>`,
+            complete: (info) => html`
+                        <side-bar .classData=${info.classInfo} @stateChanged=${this.stateChangedHandler}></side-bar>
+                        <div class="mainContainer">
+                            ${this.dashBoardTemplate(info.lessonInfo)}
+                        </div>
+                    `
+        })}
+                `
     }
 
     private async getLessonInfo() {
-        const response = await fetch("/lessons/getlessons")
+        const response = await fetch(`/lessons/getlessons`)
         if (!response.ok) throw new Error("Something is wrong, bro! Come on!")
         const re = await response.json() as LessonInfo
         return re
     }
 
+    private async getClassInfo() {
+        const response = await fetch("/class/get")
+        if (!response.ok) throw new Error("Something is wrong, bro! Come on!")
+        const classInfo = await response.json() as ClassInfo[]
+        return classInfo
+    }
+
+    private async changeClass(classId:number){
+        const response = await fetch(`/class/change/${classId}`, {method:"POST"})
+        if (!response.ok) throw new Error("Something is wrong, bro! Come on!")
+    }
+
     private dashBoardTemplate(lessonInfo: LessonInfo) {
-        console.log(lessonInfo)
         return html`
             <h1>Hello, ${lessonInfo.username}</h1>
             ${lessonInfo.userType === "teacher" ? html`<a href="/lessons/createlesson" class="createLessonButton"> Create A Lesson </a>` : html`${nothing}`}
             <lesson-list .lessonStore=${lessonInfo.lessonStore}></lesson-list>
+            <deletelesson-dialog></deletelesson-dialog>
         `
+    }
+
+    private stateChangedHandler(event: CustomEvent<{value:any, action:string}>) {
+        const {action, value} = event.detail
+
+        switch (action) {
+            case "classChanged":
+                this.classChangedHandler(value)
+                break;
+            default:
+                break;
+        }
+    }
+
+    private classChangedHandler(value:number){
+        this.currentClass = value
     }
 }
 

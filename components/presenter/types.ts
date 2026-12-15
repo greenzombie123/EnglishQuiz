@@ -29,11 +29,11 @@ export type UserActedKeyValue =
     PreviousSlide[keyof PreviousSlide]
 
 export type Intro = IntroSlide & {
-    recording: Blob
+    recording: Blob | null
 }
 
 export type Question = QuestionSlide & {
-    recording: Blob
+    recording: Blob | null
 }
 
 export type LessonPresenterSlide = Intro | Question

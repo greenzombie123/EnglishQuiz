@@ -105,7 +105,7 @@ export class DeleteLessonDialog extends LitElement {
         <div>
           ${this.task.render({
             initial: ()=>this.deleteRequestTemplate(),
-            pending: ()=>this.deletePendingTemplate(),
+            pending: ()=> html`<p>Sending delete request</p>`,
             complete: ()=>this.deleteCompletedTemplate(),
             error: ()=>this.errorTemplate()
     })}

@@ -326,7 +326,7 @@ export class Lesson {
                     INNER JOIN classes
                     ON lessons.classid = classes.id 
                     INNER JOIN teachers
-                    on teachers.id = classes.teacherid
+                    on teachers.currentclass = classes.id
                     WHERE teachers.username = $1
                     `;
 
@@ -360,11 +360,10 @@ export class Lesson {
 
     static getAllGroupNamesByTeacher = async (username: string): Promise<string[]> => {
         const { rows } = await pool.query<{ groupname: string }>(
-            `select distinct groupname from lessons where groupname <> '' 
-                and classid = (select classes.id from classes 
-                    join teachers
-                    on teachers.id = classes.teacherid
-                    where teachers.username = $1);
+            `
+            select distinct groupname from lessons where groupname <> ''
+                and classid = (select currentclass from teachers
+                where teachers.username = $1);
             `, [username]
         )
 

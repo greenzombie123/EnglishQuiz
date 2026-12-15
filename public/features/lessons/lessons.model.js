@@ -212,7 +212,7 @@ export class Lesson {
                     INNER JOIN classes
                     ON lessons.classid = classes.id 
                     INNER JOIN teachers
-                    on teachers.id = classes.teacherid
+                    on teachers.currentclass = classes.id
                     WHERE teachers.username = $1
                     `;
         const { rows } = await pool.query(queryString, [username]);
@@ -235,11 +235,10 @@ export class Lesson {
         };
     }; }
     static { this.getAllGroupNamesByTeacher = async (username) => {
-        const { rows } = await pool.query(`select distinct groupname from lessons where groupname <> '' 
-                and classid = (select classes.id from classes 
-                    join teachers
-                    on teachers.id = classes.teacherid
-                    where teachers.username = $1);
+        const { rows } = await pool.query(`
+            select distinct groupname from lessons where groupname <> ''
+                and classid = (select currentclass from teachers
+                where teachers.username = $1);
             `, [username]);
         if (!rows.length)
             return [];

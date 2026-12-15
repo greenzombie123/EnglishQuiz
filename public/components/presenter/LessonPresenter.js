@@ -121,8 +121,9 @@ let LessonPresenter = class LessonPresenter extends LitElement {
     async getSlidesWithAudio(lesson) {
         let lessonSlides;
         //TODO Change for sentence slides later
-        const slidesWithRecordings = lesson.slides.filter(slide => slide.recordings[0]);
-        lessonSlides = slidesWithRecordings.map(async (slide) => {
+        lessonSlides = lesson.slides.map(async (slide) => {
+            if (!slide.recordings.length)
+                return { ...slide, recording: null };
             const recordingId = slide.recordings[0];
             const recording = await this.getRecording(recordingId);
             return { ...slide, recording };
